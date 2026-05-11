@@ -13,6 +13,10 @@ class LightNode:
         """Метод для візуального відображення елемента (наприклад, символами)."""
         raise NotImplementedError
 
+    def accept(self, visitor):
+        """Метод для підтримки патерна Відвідувач."""
+        raise NotImplementedError
+
 
 class LightTextNode(LightNode):
     """Текстовий вузол, що містить лише текст."""
@@ -28,3 +32,6 @@ class LightTextNode(LightNode):
 
     def render(self) -> str:
         return self.text
+
+    def accept(self, visitor):
+        visitor.visit_text_node(self)

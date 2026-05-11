@@ -2,6 +2,7 @@ from node import LightTextNode
 from element import LightElementNode, TableNode, TableRowNode
 from commands import CommandManager, AddNodeCommand
 from state import HiddenState, VisibleState
+from visitor import StatsVisitor
 
 
 if __name__ == "__main__":
@@ -51,3 +52,7 @@ if __name__ == "__main__":
             print(f" Вузол: <{node.tag_name}>")
         else:
             print(f"  Текст: {node.text}")
+    print("\n--- Використання патерну Visitor: Статистика документа ---")
+    stats_visitor = StatsVisitor()
+    table.accept(stats_visitor)
+    stats_visitor.display_report()
