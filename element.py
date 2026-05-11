@@ -23,6 +23,12 @@ class LightElementNode(LightNode):
     def remove(self, node: LightNode):
         self.children.remove(node)
 
+    def accept(self, visitor):
+        """Реалізація accept для елемента-вузла."""
+        visitor.visit_element_node(self)
+        for child in self.children:
+            child.accept(visitor)
+
     def __iter__(self):
         """Реалізація стандартного ітератора для перебору прямих нащадків."""
         return iter(self.children)
