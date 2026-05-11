@@ -1,6 +1,7 @@
 from node import LightTextNode
 from element import LightElementNode
 from commands import CommandManager, AddNodeCommand
+from state import HiddenState, VisibleState
 
 
 if __name__ == "__main__":
@@ -23,7 +24,7 @@ if __name__ == "__main__":
     tbody = LightElementNode("tbody", "block", "paired")
     manager.execute(AddNodeCommand(table, tbody))
 
-    data = [(1, "Alice", 25)] # Додамо один рядок для прикладу
+    data = [(1, "Alice", 25)] 
 
     for row in data:
         tr = LightElementNode("tr", "block", "paired")
@@ -33,13 +34,15 @@ if __name__ == "__main__":
             manager.execute(AddNodeCommand(tr, td))
         manager.execute(AddNodeCommand(tbody, tr))
 
-    print("Стан до скасування ")
+    print("--- Початковий стан таблиці ---")
     print(table.render())
 
-    print("\nСкасовуємо останню дію (додавання рядка)...")
-    manager.undo()
-    
-    print("\nСтан після скасування ")
+    print("\n--- Використання патерну State: Приховуємо заголовок (thead) ---")
+    thead.set_state(HiddenState())
+    print(table.render())
+
+    print("\n--- Повертаємо заголовок (VisibleState) ---")
+    thead.set_state(VisibleState())
     print(table.render())
 
     print("\nРобота ітератора (обхід дерева DFS):")
@@ -48,5 +51,3 @@ if __name__ == "__main__":
             print(f" Вузол: <{node.tag_name}>")
         else:
             print(f"  Текст: {node.text}")
-
-    print("\nТакож всі команди зберігаються в 'commands.log'")
