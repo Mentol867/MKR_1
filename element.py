@@ -1,6 +1,7 @@
 from typing import List, Optional
 from node import LightNode
 from iterator import LightElementIterator
+from state import NodeState, VisibleState
 
 class LightElementNode(LightNode):
     """Вузол-елемент, що може містити інші вузли."""
@@ -11,6 +12,10 @@ class LightElementNode(LightNode):
         self.closing_type = closing_type  
         self.css_classes = css_classes if css_classes is not None else []
         self.children: List[LightNode] = []
+        self.state: NodeState = VisibleState() # Початковий стан
+
+    def set_state(self, state: NodeState):
+        self.state = state
 
     def add(self, node: LightNode):
         self.children.append(node)
@@ -37,6 +42,11 @@ class LightElementNode(LightNode):
             return "".join(child.get_outer_html(depth) for child in self.children)
 
     def get_outer_html(self, depth: int = 0) -> str:
+        """Делегуємо виклик поточному стану."""
+        return self.state.get_outer_html(self, depth)
+
+    def _get_outer_html_base(self, depth: int = 0) -> str:
+        """Оригінальна логіка формування HTML."""
         indent = "  " * depth
         classes_str = f' class="{" ".join(self.css_classes)}"' if self.css_classes else ""
 
@@ -54,6 +64,11 @@ class LightElementNode(LightNode):
             return f"{indent}<{self.tag_name}{classes_str}>{inner}</{self.tag_name}>"
 
     def render(self) -> str:
+        """Делегуємо виклик поточному стану."""
+        return self.state.render(self)
+
+    def _render_base(self) -> str:
+        """Оригінальна логіка рендерінгу."""
         if self.tag_name == "table":
             rows_str = "\n".join(child.render() for child in self.children if child.render().strip())
             first_line_len = len(rows_str.split('\n')[0]) if rows_str else 0
