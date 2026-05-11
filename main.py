@@ -1,5 +1,5 @@
 from node import LightTextNode
-from element import LightElementNode
+from element import LightElementNode, TableNode, TableRowNode
 from commands import CommandManager, AddNodeCommand
 from state import HiddenState, VisibleState
 
@@ -7,12 +7,12 @@ from state import HiddenState, VisibleState
 if __name__ == "__main__":
     manager = CommandManager()
 
-    table = LightElementNode("table", "block", "paired", ["table", "table-bordered"])
+    table = TableNode(["table", "table-bordered"])
 
     thead = LightElementNode("thead", "block", "paired")
     manager.execute(AddNodeCommand(table, thead))
     
-    tr_head = LightElementNode("tr", "block", "paired")
+    tr_head = TableRowNode()
     manager.execute(AddNodeCommand(thead, tr_head))
 
     headers = ["ID", "Name", "Age"]
@@ -27,7 +27,7 @@ if __name__ == "__main__":
     data = [(1, "Alice", 25)] 
 
     for row in data:
-        tr = LightElementNode("tr", "block", "paired")
+        tr = TableRowNode()
         for cell in row:
             td = LightElementNode("td", "inline", "paired", ["data-cell"])
             manager.execute(AddNodeCommand(td, LightTextNode(str(cell))))

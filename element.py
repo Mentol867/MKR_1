@@ -68,24 +68,59 @@ class LightElementNode(LightNode):
         return self.state.render(self)
 
     def _render_base(self) -> str:
-        """Оригінальна логіка рендерінгу."""
-        if self.tag_name == "table":
-            rows_str = "\n".join(child.render() for child in self.children if child.render().strip())
-            first_line_len = len(rows_str.split('\n')[0]) if rows_str else 0
-            return rows_str + "\n" + "-" * first_line_len
-        elif self.tag_name in ("thead", "tbody"):
-            return "\n".join(child.render() for child in self.children if child.render().strip())
-        elif self.tag_name == "tr":
-            rendered_cells = [child.render() for child in self.children]
-            padded_cells = [f"{cell:<10}" for cell in rendered_cells]
-            row_str = "| " + " | ".join(padded_cells) + " |"
-            return "-" * len(row_str) + "\n" + row_str
-        elif self.tag_name in ("th", "td"):
-            return "".join(child.render() for child in self.children)
-        elif self.display_type == "block":
-            return "\n".join(child.render() for child in self.children)
-        else:
-            return "".join(child.render() for child in self.children)
+        """Шаблонний метод рендерингу."""
+        rendered_children = self._render_children_list()
+        
+        # Якщо немає дітей, повертаємо пустий рядок (або специфічне для тегу значення)
+        if not rendered_children:
+            return ""
+
+        # Крок 1: Об'єднуємо дітей за допомогою роздільника
+        content = self._get_separator().join(rendered_children)
+        
+        # Крок 2: Застосовуємо декорації (рамки, лінії тощо)
+        return self._apply_decorations(content)
+
+    def _render_children_list(self) -> List[str]:
+        """Крок: Отримання списку відрендерених нащадків."""
+        return [child.render() for child in self.children if child.render().strip()]
+
+    def _get_separator(self) -> str:
+        """Крок-хук: Визначає роздільник між елементами."""
+        return "\n" if self.display_type == "block" else ""
+
+    def _apply_decorations(self, content: str) -> str:
+        """Крок-хук: Додає візуальні елементи навколо контенту."""
+        return content
+
+
+class TableNode(LightElementNode):
+    def __init__(self, css_classes: Optional[List[str]] = None):
+        super().__init__("table", "block", "paired", css_classes)
+
+    def _apply_decorations(self, content: str) -> str:
+        """Перевизначення кроку: додаємо лінію внизу таблиці."""
+        first_line_len = len(content.split('\n')[0]) if content else 0
+        return content + "\n" + "-" * first_line_len
+
+
+class TableRowNode(LightElementNode):
+    def __init__(self, css_classes: Optional[List[str]] = None):
+        super().__init__("tr", "block", "paired", css_classes)
+
+    def _get_separator(self) -> str:
+        """Перевизначення кроку: комірки в рядку розділяємо пробілом з рискою."""
+        return " | "
+
+    def _render_children_list(self) -> List[str]:
+        """Перевизначення кроку: додаємо падінг для комірок."""
+        rendered = super()._render_children_list()
+        return [f"{cell:<10}" for cell in rendered]
+
+    def _apply_decorations(self, content: str) -> str:
+        """Перевизначення кроку: додаємо рамки та верхню лінію."""
+        row_str = "| " + content + " |"
+        return "-" * len(row_str) + "\n" + row_str
 
 
 class H1Node(LightElementNode):
